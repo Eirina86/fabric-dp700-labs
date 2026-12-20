@@ -1,0 +1,104 @@
+table 'Visual query 1'
+	lineageTag: c1e70786-fcf7-42ad-8d81-d71c21cc3e6e
+
+	column SalesOrderKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f7b9a09-f93d-4376-80c4-a255d29f1fb1
+		summarizeBy: count
+		sourceColumn: SalesOrderKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesOrderDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 6effca3e-27cb-4850-a02d-087e3068822e
+		summarizeBy: count
+		sourceColumn: SalesOrderDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 9534d97b-429a-44e1-80c9-67bb13a2b267
+		summarizeBy: count
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 95151f11-b141-49f7-a0da-08df1b3f9415
+		summarizeBy: count
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: a3de03ac-a463-4b60-af36-41dfea0ac621
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesTotal
+		dataType: double
+		lineageTag: 8489483b-2f5a-4fc9-8979-224f5cb08dae
+		summarizeBy: sum
+		sourceColumn: SalesTotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ProductName
+		dataType: string
+		lineageTag: db35d96b-4ebb-4af3-a269-d0c5a776a697
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Visual query 1' = m
+		mode: directQuery
+		source = ```
+				let
+				    sqlNativeQuery = Value.NativeQuery(Sql.Database("hyxsxjgovwjenhk26puvftux2e-ivxcn6bjk5gerbr54qev5qzjji.datawarehouse.fabric.microsoft.com", "Lab09-Warehouse"),  "select [_].[SalesOrderKey],
+				    [_].[SalesOrderDateKey],
+				    [_].[ProductKey],
+				    [_].[CustomerKey],
+				    [_].[Quantity],
+				    [_].[SalesTotal],
+				    [_].[ProductName]
+				from 
+				(
+				    select [$Outer].[SalesOrderKey],
+				        [$Outer].[SalesOrderDateKey],
+				        [$Outer].[ProductKey],
+				        [$Outer].[CustomerKey],
+				        [$Outer].[Quantity],
+				        [$Outer].[SalesTotal],
+				        [$Inner].[ProductName]
+				    from [Lab09-Warehouse].[dbo].[FactSalesOrder] as [$Outer]
+				    left outer join 
+				    (
+				        select [_].[ProductKey] as [ProductKey2],
+				            [_].[ProductAltKey] as [ProductAltKey],
+				            [_].[ProductName] as [ProductName],
+				            [_].[Category] as [Category],
+				            [_].[ListPrice] as [ListPrice]
+				        from [Lab09-Warehouse].[dbo].[DimProduct] as [_]
+				    ) as [$Inner] on ([$Outer].[ProductKey] = [$Inner].[ProductKey2])
+				) as [_]
+				where [_].[ProductName] = 'Cable Lock' and [_].[ProductName] is not null")
+				in
+				    sqlNativeQuery
+				```
+
+	annotation PBI_ResultType = Table
+
