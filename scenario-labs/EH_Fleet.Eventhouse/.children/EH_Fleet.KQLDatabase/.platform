@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "KQLDatabase",
+    "displayName": "EH_Fleet"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f42969d1-cb09-beb0-4230-4f097695e9e7"
+  }
+}

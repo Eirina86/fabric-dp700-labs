@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Eventhouse",
+    "displayName": "EH_Fleet",
+    "description": "EH_Fleet"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "83d9359b-4e41-a604-4d60-c19ba8127467"
+  }
+}
