@@ -28,6 +28,16 @@ Everything in the [`fabric`](fabric) folder is committed straight from the works
 
 ---
 
+## Scenario labs (exam-style)
+
+The second set of labs is built around exam-style scenarios. Each lab builds a requirement, then deliberately breaks it and fixes it. They live in workspace **DP700-Dev**, which is connected to the `DP700_Scenario_Labs` branch (folder [`scenario-labs`](scenario-labs)). A full write-up of each one is in [`lab-notes`](lab-notes).
+
+| # | Scenario | What I built | Key finding | Write-up |
+|---|----------|--------------|-------------|----------|
+| S1 | Analyst sees one region only | Row-level security on `WH_Sales.dbo.FactSales`: a user-to-region mapping table, a schema-bound predicate function using `SUSER_SNAME()`, and a security policy | Fabric Warehouse supports **FILTER predicates only** (no block predicates); RLS also filters the workspace Admin; a missing mapping returns 0 rows with no error | [S1 notes](lab-notes/S1-row-level-security.md) |
+
+---
+
 ## Problems solved
 
 ---
@@ -145,4 +155,4 @@ Everything in the [`fabric`](fabric) folder is committed straight from the works
 
 ## Skills
 
-PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access
+PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies
