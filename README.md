@@ -36,6 +36,40 @@ The second set of labs is built around exam-style scenarios. Each lab builds a r
 |---|----------|--------------|-------------|----------|
 | S1 | Analyst sees one region only | Row-level security on `WH_Sales.dbo.FactSales`: a user-to-region mapping table, a schema-bound predicate function using `SUSER_SNAME()`, and a security policy | Fabric Warehouse supports **FILTER predicates only** (no block predicates); RLS also filters the workspace Admin; a missing mapping returns 0 rows with no error | [S1 notes](lab-notes/S1-row-level-security.md) |
 
+### 🔹 S1 – Analyst sees one region only (row-level security)
+
+**Scenario:** regional managers must see only their own region's rows in `WH_Sales.dbo.FactSales`, in every query, report and tool, with no separate view per region.
+
+**What I built**
+
+| Part | Name | Job |
+|------|------|-----|
+| Mapping table | `dbo.UserRegion` | Which user may see which region |
+| Schema | `Security` | Keeps the security objects apart |
+| Predicate function | `Security.fn_RegionPredicate` | Returns 1 for rows the current user may see (`SUSER_SNAME()`) |
+| Security policy | `Security.RegionFilter` | Attaches the function to `FactSales` as a filter |
+
+**What I tested**
+
+| Mapping rows for the user | Rows returned |
+|---------------------------|---------------|
+| West | 101, 103 |
+| East | 102, 105 |
+| East + North | 102, 104, 105 |
+| none | 0 rows, no error |
+
+**What broke, and why**
+
+| Test | Error / result | Lesson |
+|------|----------------|--------|
+| `USER_NAME()` | Msg 102: incorrect syntax | Use `SUSER_SNAME()` in Fabric Warehouse |
+| `DROP FUNCTION` while the policy exists | Msg 3729: referenced by 'RegionFilter' | SCHEMABINDING protects it: drop the policy first |
+| `ADD BLOCK PREDICATE` | Msg 15869: not supported | Fabric Warehouse supports **FILTER predicates only** |
+| Delete the user's mapping row | 0 rows, no error | RLS filters silently; it isn't a permission error |
+| Re-run `CREATE TABLE` | Msg 2714: already exists | Use `DROP … IF EXISTS` in repeatable scripts |
+
+Full SQL and reset script: [S1 notes](lab-notes/S1-row-level-security.md)
+
 ---
 
 ## Problems solved
