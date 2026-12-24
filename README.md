@@ -35,6 +35,7 @@ The second set of labs is built around exam-style scenarios. Each lab builds a r
 | # | Scenario | What I built | Key finding | Write-up |
 |---|----------|--------------|-------------|----------|
 | S1 | Analyst sees one region only | Row-level security on `WH_Sales.dbo.FactSales`: a user-to-region mapping table, a schema-bound predicate function using `SUSER_SNAME()`, and a security policy | Fabric Warehouse supports **FILTER predicates only** (no block predicates); RLS also filters the workspace Admin; a missing mapping returns 0 rows with no error | [S1 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S1-row-level-security.md) |
+| S2 | HR columns hidden | Column-level security (GRANT on named columns) plus dynamic data masking (`email()`, `partial()`) and UNMASK on `WH_Sales.dbo.DimCustomer`, tested with a separate Entra user | Masks still apply to a workspace **Viewer**; filters see the real value (masking isn't security); DENY beats GRANT; re-masking a column silently replaces the mask | [S2 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S2-column-security-and-masking.md) |
 
 ### 🔹 S1 – Analyst sees one region only (row-level security)
 
@@ -69,6 +70,42 @@ The second set of labs is built around exam-style scenarios. Each lab builds a r
 | Re-run `CREATE TABLE` | Msg 2714: already exists | Use `DROP … IF EXISTS` in repeatable scripts |
 
 Full SQL and reset script: [S1 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S1-row-level-security.md)
+
+### 🔹 S2 – HR columns hidden (column-level security + dynamic data masking)
+
+**Scenario:** analysts must not see customers' Email at all, card numbers show only the last 4 digits except to Finance, and teams allowed to see emails see them masked.
+
+**What I built**
+
+| Part | Where | Job |
+|------|-------|-----|
+| Column-level security | `GRANT SELECT` on named columns | Analyst can't read Email or CardNumber |
+| Mask on CardNumber | `partial(0,"XXXX-XXXX-XXXX-",4)` | Shows only the last 4 digits |
+| Mask on Email | `email()` | Shows `aXXX@XXXX.com` |
+| UNMASK permission | `GRANT UNMASK` | Finance sees real values |
+
+Tested with a separate Entra ID user who had the warehouse item shared with them, not a workspace role.
+
+**What I tested**
+
+| Who | Sees masked data? |
+|-----|-------------------|
+| Workspace Admin, Member, Contributor | No, real values |
+| Workspace Viewer | Yes, masked |
+| Shared item, no workspace role | Yes, masked |
+| Anyone with UNMASK | No, real values |
+
+**What broke, and why**
+
+| Test | Error / result | Lesson |
+|------|----------------|--------|
+| `SELECT *` with SELECT on 3 columns | SELECT denied on column Email | CLS blocks the whole query, not just the column |
+| `WHERE CardNumber LIKE '4111%'` while masked | Returns the customer | Filters see real values, so masking isn't a security boundary |
+| `DENY` after `GRANT` on Email | `SELECT *` fails again | DENY always wins |
+| Re-run `ADD MASKED … default()` | No error, mask replaced | Mask changes need review in Git |
+| Analyst made workspace Viewer | Open query tab: "Can't find warehouse object" | A role change refreshes the warehouse; open a new tab |
+
+Full SQL and results: [S2 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S2-column-security-and-masking.md)
 
 ---
 
@@ -189,4 +226,4 @@ Full SQL and reset script: [S1 notes](https://github.com/Eirina86/fabric-dp700-l
 
 ## Skills
 
-PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies
+PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies · column-level security (CLS) · dynamic data masking · Entra ID users
