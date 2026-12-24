@@ -8,7 +8,7 @@ repository. The rules are in [`CLAUDE.md`](CLAUDE.md).
 ## Start here
 
 1. [[git-integration]] -- which workspace syncs to which branch and folder
-2. [[wh-sales-security]] -- the WH_Sales warehouse and its row-level security (lab S1)
+2. [[wh-sales-security]] -- WH_Sales warehouse security: RLS (S1), CLS and masking (S2)
 
 More pages are added as each lab is worked on.
 
@@ -24,7 +24,7 @@ More pages are added as each lab is worked on.
 
 ## subsystems
 
-- [[wh-sales-security]] -- WH_Sales tables, RLS predicate and policy, and their traps
+- [[wh-sales-security]] -- WH_Sales tables, RLS, CLS and masking, and their traps
 
 ## decisions
 

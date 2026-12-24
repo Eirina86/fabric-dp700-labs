@@ -14,3 +14,8 @@ Append-only. Newest entries at the bottom.
 - Started in **grow** mode: pages are added as labs touch new areas
 - Written from the code: `docs/subsystems/wh-sales-security.md` (scenario-labs/WH_Sales.Warehouse)
   and `docs/operations/git-integration.md` (branch and folder layout)
+
+## [2026-12-24] update | S2 column-level security and masking
+
+- Extended `docs/subsystems/wh-sales-security.md` with CLS, masking and the analyst test user (7 new traps)
+- Added `lab-notes/S2-column-security-and-masking.md` and the S2 README section

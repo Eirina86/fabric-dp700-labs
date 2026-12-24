@@ -1,8 +1,8 @@
 ---
-title: WH_Sales warehouse and its row-level security
+title: WH_Sales warehouse security (RLS, CLS, masking)
 type: subsystem
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 sources:
   - code: scenario-labs/WH_Sales.Warehouse/dbo/Tables/FactSales.sql
   - code: scenario-labs/WH_Sales.Warehouse/dbo/Tables/DimCustomer.sql
@@ -11,10 +11,12 @@ sources:
   - code: scenario-labs/WH_Sales.Warehouse/Security/Functions/fn_RegionPredicate.sql
   - code: scenario-labs/WH_Sales.Warehouse/Security/Security/RegionFilter.sql
   - code: lab-notes/S1-row-level-security.md
-verified_at: 9f2e033
+  - code: scenario-labs/WH_Sales.Warehouse/Security/analyst@cazacuirinaymail.onmicrosoft.com.sql
+  - code: lab-notes/S2-column-security-and-masking.md
+verified_at: b0724cf
 ---
 
-# WH_Sales warehouse and its row-level security
+# WH_Sales warehouse security (RLS, CLS, masking)
 
 `WH_Sales` is the Fabric Warehouse in workspace **DP700-Dev**, used by the scenario labs.
 Fabric Git integration commits it as a SQL database project
@@ -66,6 +68,40 @@ The sample rows are inserted by the Lab 0 script; they are not in the repository
 
 > ⚠️ `CREATE SCHEMA` and `CREATE FUNCTION` must each run as their own batch in the Fabric
 > query editor. Select just that block before clicking Run.
+
+## Column-level security and masking (lab S2)
+
+- `Email` is masked with `email()` and `CardNumber` with `partial(0, "XXXX-XXXX-XXXX-", 4)`;
+  both masks are part of the table definition
+  (`scenario-labs/WH_Sales.Warehouse/dbo/Tables/DimCustomer.sql:4`).
+- The test user `analyst@` the tenant exists as a database user created
+  `FOR EXTERNAL PROVIDER`
+  (`scenario-labs/WH_Sales.Warehouse/Security/analyst@cazacuirinaymail.onmicrosoft.com.sql:1`).
+  Its access comes from **sharing the warehouse item with no extra permissions** plus
+  column GRANTs, not from a workspace role. The GRANTs were revoked after the lab, so none
+  are committed.
+- Tested results and every error hit are in `lab-notes/S2-column-security-and-masking.md`.
+
+> ⚠️ CLS and masking do not restrict workspace Admin, Member or Contributor. Test them with a
+> separate user who has the item shared with them, or the Viewer role.
+
+> ⚠️ Masks still apply to a workspace **Viewer** (tested 24 Dec 2026). Only those three
+> higher roles and holders of `UNMASK` see real values.
+
+> ⚠️ Masking is not a security boundary: a masked user's `WHERE CardNumber LIKE '4111%'`
+> still matches on the real value. Use CLS when a column must never be read.
+
+> ⚠️ `ADD MASKED` on an already-masked column replaces the mask with **no error**. Check
+> `sys.masked_columns` and review the diff of `scenario-labs/WH_Sales.Warehouse/dbo/Tables/DimCustomer.sql` in Git.
+
+> ⚠️ An explicit `DENY SELECT` on a column wins over any `GRANT`. Remove it with `REVOKE`,
+> not with another GRANT.
+
+> ⚠️ `SELECT *` fails for a user who lacks SELECT on any one column. That's CLS working, not
+> a broken query.
+
+> ⚠️ Changing a user's workspace role refreshes the warehouse for them, and their open query
+> tab shows "Can't find warehouse object". Close it and open a new query.
 
 ## Related
 
