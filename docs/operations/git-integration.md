@@ -7,7 +7,7 @@ sources:
   - code: README.md
   - code: scenario-labs/Readme.md
   - code: scenario-labs/WH_Sales.Warehouse/.platform
-verified_at: a2dc97b
+verified_at: 2daf53b
 ---
 
 # Fabric Git integration for this repository
