@@ -5,10 +5,11 @@ created: 2026-12-28
 updated: 2026-12-28
 sources:
   - code: scenario-labs/LH_Sales.Lakehouse/alm.settings.json
+  - code: scenario-labs/LH_Sales.Lakehouse/data-access-roles.json
   - code: scenario-labs/LH_Sales.Lakehouse/lakehouse.metadata.json
   - code: scenario-labs/NB_Setup_Orders.Notebook/notebook-content.py
   - code: lab-notes/S3-onelake-security.md
-verified_at: a2dc97b
+verified_at: 3bcae07
 ---
 
 # LH_Sales lakehouse and its OneLake security
@@ -24,14 +25,21 @@ Delta tables into it: `orders` (sales, with a `ModifiedDate` watermark column) a
   and has the item shared with **Read only**.
 - The lakehouse's SQL analytics endpoint was switched to **user's identity** access mode, so SQL
   queries follow the same role. Results are in `lab-notes/S3-onelake-security.md`.
-- Neither the role nor the endpoint mode is stored in this repository; see the traps below.
+- Role definitions are tracked in `scenario-labs/LH_Sales.Lakehouse/data-access-roles.json`
+  since OneLake Security tracking was enabled. The SQL endpoint's access mode isn't stored in
+  this repository.
 
-> ⚠️ OneLake security roles are **not in Git**. `alm.settings.json` has `DataAccessRoles` set to
-> `Disabled` (`scenario-labs/LH_Sales.Lakehouse/alm.settings.json:43`), so committing LH_Sales
-> saved nothing about SalesTeam. Recreate roles by hand in another workspace, or enable the
-> setting first.
+> ⚠️ OneLake security roles are only in Git when **Lakehouse settings → Track lakehouse objects
+> in Fabric ALM → OneLake Security** is ticked. It's off by default; now `DataAccessRoles` is
+> `Enabled` (`scenario-labs/LH_Sales.Lakehouse/alm.settings.json:6`) and the roles are in
+> `scenario-labs/LH_Sales.Lakehouse/data-access-roles.json:1`.
 
-> ⚠️ The **DefaultReader** role grants all data to anyone with ReadAll. Sharing with "Read all
+> ⚠️ Git stores a role's paths and permissions, but **not members added by email**: SalesTeam's
+> `members` list is empty (`scenario-labs/LH_Sales.Lakehouse/data-access-roles.json:25`). After a
+> deployment, add the people again in the target workspace.
+
+> ⚠️ The **DefaultReader** role grants all data (`Path: *`) to anyone with ReadAll
+> (`scenario-labs/LH_Sales.Lakehouse/data-access-roles.json:44`). Sharing with "Read all
 > Apache Spark…" ticked puts the user in it, and no other role can take that away (roles are
 > grant only).
 

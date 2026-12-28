@@ -46,6 +46,18 @@ Audit view: **Manage OneLake security → All members in roles → Analyst → G
 | Msg 373 on `orders` through SQL, even with SalesTeam | New SQL endpoints start in **delegated identity** mode, using the owner's identity and SQL permissions only | Switch to user's identity mode, or GRANT SELECT in SQL. Same user, different results in Spark and SQL = delegated mode |
 | Analyst's open query tab broken after the mode switch | Switching mode pauses every SQL endpoint in the workspace and cancels running queries | Open a new query tab; switch modes outside working hours in real life |
 | SalesTeam not in Git after the commit | `alm.settings.json` has `"DataAccessRoles": "Disabled"` | OneLake security roles are **not tracked in Git by default**; only the notebook change was committed |
+| After enabling **Lakehouse settings → Track lakehouse objects in Fabric ALM → OneLake Security**, the next commit added `data-access-roles.json` | Tracking is per lakehouse and off by default | The file stores each role's **paths and permissions**, but `members` was **empty** for SalesTeam: users added by email are **not** saved to Git. DefaultReader is saved as `Path: *` with a virtual member of everyone with **ReadAll** |
+
+## What Git stores for the roles
+
+`scenario-labs/LH_Sales.Lakehouse/data-access-roles.json` after tracking was enabled:
+
+| Role | Permission | Path | Members in Git |
+| --- | --- | --- | --- |
+| SalesTeam | Read | `/Tables/dbo/orders` | none (the analyst, added by email, isn't stored) |
+| DefaultReader | Read | `*` (everything) | everyone with the **ReadAll** item permission |
+
+So a deployment pipeline can carry the role **definition** to another workspace, but explicit members have to be added again there. Members added through item permissions (virtual members, such as ReadAll) do travel.
 
 ## The two SQL endpoint access modes
 

@@ -24,3 +24,4 @@ Append-only. Newest entries at the bottom.
 
 - New page `docs/subsystems/lh-sales-onelake-security.md` (6 traps): role not tracked in Git, DefaultReader, SQL endpoint access modes
 - Added `lab-notes/S3-onelake-security.md` (build and tests; break-it results to follow) and the S3 README section
+- Enabled OneLake Security tracking; roles now in `data-access-roles.json` (members by email not stored)
