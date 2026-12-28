@@ -8,7 +8,7 @@ sources:
   - code: scenario-labs/LH_Sales.Lakehouse/lakehouse.metadata.json
   - code: scenario-labs/NB_Setup_Orders.Notebook/notebook-content.py
   - code: lab-notes/S3-onelake-security.md
-verified_at: fe2a0db
+verified_at: a2dc97b
 ---
 
 # LH_Sales lakehouse and its OneLake security
