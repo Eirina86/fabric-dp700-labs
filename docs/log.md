@@ -19,3 +19,8 @@ Append-only. Newest entries at the bottom.
 
 - Extended `docs/subsystems/wh-sales-security.md` with CLS, masking and the analyst test user (7 new traps)
 - Added `lab-notes/S2-column-security-and-masking.md` and the S2 README section
+
+## [2026-12-28] update | S3 OneLake security
+
+- New page `docs/subsystems/lh-sales-onelake-security.md` (6 traps): role not tracked in Git, DefaultReader, SQL endpoint access modes
+- Added `lab-notes/S3-onelake-security.md` (build and tests; break-it results to follow) and the S3 README section

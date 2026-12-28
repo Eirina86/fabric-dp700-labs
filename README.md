@@ -36,6 +36,7 @@ The second set of labs is built around exam-style scenarios. Each lab builds a r
 |---|----------|--------------|-------------|----------|
 | S1 | Analyst sees one region only | Row-level security on `WH_Sales.dbo.FactSales`: a user-to-region mapping table, a schema-bound predicate function using `SUSER_SNAME()`, and a security policy | Fabric Warehouse supports **FILTER predicates only** (no block predicates); RLS also filters the workspace Admin; a missing mapping returns 0 rows with no error | [S1 notes](lab-notes/S1-row-level-security.md) |
 | S2 | HR columns hidden | Column-level security (GRANT on named columns) plus dynamic data masking (`email()`, `partial()`) and UNMASK on `WH_Sales.dbo.DimCustomer`, tested with a separate Entra user | Masks still apply to a workspace **Viewer**; filters see the real value (masking isn't security); DENY beats GRANT; re-masking a column silently replaces the mask | [S2 notes](lab-notes/S2-column-security-and-masking.md) |
+| S3 | Lakehouse table for one team | OneLake security role `SalesTeam` (Read on `dbo.orders` only) on `LH_Sales`, Read-only item share, SQL endpoint switched to user's identity mode | Delegated SQL endpoints ignore OneLake roles (Msg 373); DefaultReader grants everything to ReadAll users; roles aren't tracked in Git by default | [S3 notes](lab-notes/S3-onelake-security.md) |
 
 ### 🔹 S1 – Analyst sees one region only (row-level security)
 
@@ -106,6 +107,37 @@ Tested with a separate Entra ID user who had the warehouse item shared with them
 | Analyst made workspace Viewer | Open query tab: "Can't find warehouse object" | A role change refreshes the warehouse; open a new tab |
 
 Full SQL and results: [S2 notes](lab-notes/S2-column-security-and-masking.md)
+
+### 🔹 S3 – Lakehouse table for one team (OneLake security)
+
+**Scenario:** the sales team must see only the `orders` table in `LH_Sales`, never `hr_salaries`, in the lakehouse explorer, Spark and SQL.
+
+**What I built**
+
+| Part | Name | Job |
+|------|------|-----|
+| Sensitive table | `hr_salaries` | Data the analyst must never see |
+| Item share | LH_Sales → analyst, Read only | Connect, with no data yet |
+| OneLake security role | `SalesTeam` (Read, `dbo.orders`) | Data access to one table |
+| SQL endpoint access mode | User's identity | SQL follows the OneLake role |
+
+**What I tested**
+
+| Where the analyst looked | orders | hr_salaries |
+|--------------------------|--------|-------------|
+| Lakehouse explorer | Visible | Hidden |
+| SQL endpoint, delegated mode (default) | SELECT denied | SELECT denied |
+| SQL endpoint, user's identity mode | 3 rows | SELECT denied |
+
+**What broke, and why**
+
+| Hit | Cause | Lesson |
+|-----|-------|--------|
+| Msg 373 on `orders` through SQL | New endpoints start in delegated mode (owner identity, SQL permissions only) | Switch to user's identity mode |
+| Manage OneLake security greyed out | Working as the analyst | Only Admin or Member can manage roles |
+| SalesTeam missing from Git | `DataAccessRoles: Disabled` in `alm.settings.json` | Roles aren't tracked in Git by default |
+
+Full steps and results: [S3 notes](lab-notes/S3-onelake-security.md)
 
 ---
 
@@ -226,4 +258,4 @@ Full SQL and results: [S2 notes](lab-notes/S2-column-security-and-masking.md)
 
 ## Skills
 
-PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies · column-level security (CLS) · dynamic data masking · Entra ID users
+PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies · column-level security (CLS) · dynamic data masking · Entra ID users · OneLake security roles · SQL endpoint access modes

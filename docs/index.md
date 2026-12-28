@@ -9,6 +9,7 @@ repository. The rules are in [`CLAUDE.md`](CLAUDE.md).
 
 1. [[git-integration]] -- which workspace syncs to which branch and folder
 2. [[wh-sales-security]] -- WH_Sales warehouse security: RLS (S1), CLS and masking (S2)
+3. [[lh-sales-onelake-security]] -- LH_Sales lakehouse: OneLake security roles and SQL endpoint access modes (S3)
 
 More pages are added as each lab is worked on.
 
@@ -25,6 +26,7 @@ More pages are added as each lab is worked on.
 ## subsystems
 
 - [[wh-sales-security]] -- WH_Sales tables, RLS, CLS and masking, and their traps
+- [[lh-sales-onelake-security]] -- LH_Sales tables, the SalesTeam role, DefaultReader and SQL endpoint access modes
 
 ## decisions
 

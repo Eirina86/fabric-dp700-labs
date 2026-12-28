@@ -1,0 +1,55 @@
+---
+title: LH_Sales lakehouse and its OneLake security
+type: subsystem
+created: 2026-12-28
+updated: 2026-12-28
+sources:
+  - code: scenario-labs/LH_Sales.Lakehouse/alm.settings.json
+  - code: scenario-labs/LH_Sales.Lakehouse/lakehouse.metadata.json
+  - code: scenario-labs/NB_Setup_Orders.Notebook/notebook-content.py
+  - code: lab-notes/S3-onelake-security.md
+verified_at: fe2a0db
+---
+
+# LH_Sales lakehouse and its OneLake security
+
+`LH_Sales` is the lakehouse in workspace **DP700-Dev**. The setup notebook writes two managed
+Delta tables into it: `orders` (sales, with a `ModifiedDate` watermark column) and
+`hr_salaries` (sensitive)
+(`scenario-labs/NB_Setup_Orders.Notebook/notebook-content.py:49`).
+
+## OneLake security (lab S3)
+
+- Role **SalesTeam** grants Read on `dbo.orders` only. The analyst test user is its only member
+  and has the item shared with **Read only**.
+- The lakehouse's SQL analytics endpoint was switched to **user's identity** access mode, so SQL
+  queries follow the same role. Results are in `lab-notes/S3-onelake-security.md`.
+- Neither the role nor the endpoint mode is stored in this repository; see the traps below.
+
+> ⚠️ OneLake security roles are **not in Git**. `alm.settings.json` has `DataAccessRoles` set to
+> `Disabled` (`scenario-labs/LH_Sales.Lakehouse/alm.settings.json:43`), so committing LH_Sales
+> saved nothing about SalesTeam. Recreate roles by hand in another workspace, or enable the
+> setting first.
+
+> ⚠️ The **DefaultReader** role grants all data to anyone with ReadAll. Sharing with "Read all
+> Apache Spark…" ticked puts the user in it, and no other role can take that away (roles are
+> grant only).
+
+> ⚠️ A new SQL analytics endpoint starts in **delegated identity** mode: it uses the owner's
+> identity and SQL permissions only, so a OneLake role gives no SQL access (Msg 373 on
+> `dbo.orders`). Switch to user's identity mode under Security → View data access mode.
+
+> ⚠️ Switching access mode briefly makes **every SQL analytics endpoint in the workspace**
+> unavailable, cancels running queries, and deletes the endpoint's SQL roles and inline
+> functions. Open a new query tab afterwards.
+
+> ⚠️ In user's identity mode, SQL `GRANT` on tables is ignored and dynamic data masking isn't
+> supported. Masking (lab S2) needs delegated mode.
+
+> ⚠️ OneLake security doesn't restrict workspace Admin, Member or Contributor, and only Admin or
+> Member can manage roles. Test with the analyst account in a private window.
+
+## Related
+
+- [[wh-sales-security]] -- RLS, CLS and masking in the warehouse
+- [[git-integration]] -- what the workspace commits to which branch

@@ -105,4 +105,5 @@ The sample rows are inserted by the Lab 0 script; they are not in the repository
 
 ## Related
 
+- [[lh-sales-onelake-security]] -- lakehouse table security with OneLake roles
 - [[git-integration]] -- how this workspace is connected to GitHub
