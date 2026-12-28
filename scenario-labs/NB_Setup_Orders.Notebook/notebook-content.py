@@ -40,3 +40,18 @@ display(spark.sql("SELECT * FROM orders"))
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+from pyspark.sql import Row
+hr = [Row(EmpID=1, Name="Maria", Salary=52000),
+      Row(EmpID=2, Name="Atif",  Salary=48000)]
+spark.createDataFrame(hr).write.format("delta").mode("overwrite").saveAsTable("hr_salaries")
+display(spark.sql("SHOW TABLES"))
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
