@@ -37,6 +37,7 @@ The second set of labs is built around exam-style scenarios. Each lab builds a r
 | S1 | Analyst sees one region only | Row-level security on `WH_Sales.dbo.FactSales`: a user-to-region mapping table, a schema-bound predicate function using `SUSER_SNAME()`, and a security policy | Fabric Warehouse supports **FILTER predicates only** (no block predicates); RLS also filters the workspace Admin; a missing mapping returns 0 rows with no error | [S1 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S1-row-level-security.md) |
 | S2 | HR columns hidden | Column-level security (GRANT on named columns) plus dynamic data masking (`email()`, `partial()`) and UNMASK on `WH_Sales.dbo.DimCustomer`, tested with a separate Entra user | Masks still apply to a workspace **Viewer**; filters see the real value (masking isn't security); DENY beats GRANT; re-masking a column silently replaces the mask | [S2 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S2-column-security-and-masking.md) |
 | S3 | Lakehouse table for one team | OneLake security role `SalesTeam` (Read on `dbo.orders` only) on `LH_Sales`, Read-only item share, SQL endpoint switched to user's identity mode | Delegated SQL endpoints ignore OneLake roles (Msg 373); DefaultReader grants everything to ReadAll users; roles reach Git only after enabling OneLake Security tracking, and members added by email aren't stored | [S3 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S3-onelake-security.md) |
+| S4 | Contractor runs one notebook, nothing more | `NB_Contractor_Report` shared with **Run** only (Read + Execute) to a specific person, no workspace role, data access from the S3 OneLake role | Viewer **can't run** notebooks; Contributor can run but also deletes any item; Execute gives no data access (403 from OneLake on `hr_salaries`); two open Spark sessions on a trial capacity hit HTTP 430 | [S4 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S4-least-privilege-notebook.md) |
 
 ### 🔹 S1 – Analyst sees one region only (row-level security)
 
@@ -139,6 +140,37 @@ Full SQL and results: [S2 notes](https://github.com/Eirina86/fabric-dp700-labs/b
 | Role in Git but no members | `data-access-roles.json` stores paths and permissions only | Members added by email must be re-added after deployment |
 
 Full steps and results: [S3 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S3-onelake-security.md)
+
+### 🔹 S4 – Contractor runs one notebook, nothing more (least privilege)
+
+**Scenario:** a contractor must run one report notebook every week, but must not edit, share or delete it, or see anything else in the workspace.
+
+**What I built**
+
+| Part | Name | Job |
+|------|------|-----|
+| Notebook | `NB_Contractor_Report` | Totals `LH_Sales.orders` by store |
+| Item share | Specific people → contractor, **Run** only | Read + Execute on one item |
+| Data access | OneLake role `SalesTeam` (from S3) | Reads `orders` only |
+| Workspace role | none | Sees no other item |
+
+**What I tested**
+
+| Access | Run | Edit | Delete other items | Sees whole workspace |
+|--------|-----|------|--------------------|----------------------|
+| Share with Run (link) | ✅ | ❌ read-only editor | ❌ | ❌ |
+| Workspace Viewer | ❌ greyed out | ❌ | ❌ | ✅ |
+| Workspace Contributor | ✅ | ✅ | ✅ | ✅ |
+
+**What broke, and why**
+
+| Hit | Cause | Lesson |
+|-----|-------|--------|
+| 403 Forbidden on `hr_salaries` from the contractor's run | The notebook runs as the contractor, and OneLake allows `orders` only | Execute on a notebook isn't data access |
+| `PowerBINotAuthorizedException` | Opened the address-bar URL | Use **Share → Copy link** |
+| HTTP 430 TooManyRequestsForCapacity | My session and the contractor's were both open on the trial capacity | Stop idle sessions or cancel them in the Monitoring hub |
+
+Full steps and results: [S4 notes](https://github.com/Eirina86/fabric-dp700-labs/blob/DP700_Scenario_Labs/lab-notes/S4-least-privilege-notebook.md)
 
 ---
 
@@ -259,4 +291,4 @@ Full steps and results: [S3 notes](https://github.com/Eirina86/fabric-dp700-labs
 
 ## Skills
 
-PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies · column-level security (CLS) · dynamic data masking · Entra ID users · OneLake security roles · SQL endpoint access modes
+PySpark · Delta Lake · time travel · Structured Streaming · Fabric Lakehouse · Spark SQL · partitioning · Data pipelines · SQL analytics endpoint · Fabric Git integration · tenant settings · least-privilege access · row-level security (RLS) · T-SQL security policies · column-level security (CLS) · dynamic data masking · Entra ID users · OneLake security roles · SQL endpoint access modes · item sharing and notebook permissions · Spark capacity troubleshooting
