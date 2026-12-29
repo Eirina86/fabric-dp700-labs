@@ -25,3 +25,9 @@ Append-only. Newest entries at the bottom.
 - New page `docs/subsystems/lh-sales-onelake-security.md` (6 traps): role not tracked in Git, DefaultReader, SQL endpoint access modes
 - Added `lab-notes/S3-onelake-security.md` (build and tests; break-it results to follow) and the S3 README section
 - Enabled OneLake Security tracking; roles now in `data-access-roles.json` (members by email not stored)
+
+## [2026-12-29] update | S4 least-privilege notebook, S3 break results
+
+- New page `docs/subsystems/nb-contractor-report-sharing.md` (5 traps): permissions not in Git, Execute isn't data access, share link vs URL, org-wide links, HTTP 430
+- Added 2 traps to `docs/subsystems/lh-sales-onelake-security.md`: 2-hour revocation delay, notebooks run as the user
+- Added `lab-notes/S4-least-privilege-notebook.md` and the S4 README section; filled in the S3 break-it results

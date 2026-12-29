@@ -73,7 +73,13 @@ Source: [OneLake security for SQL analytics endpoints](https://learn.microsoft.c
 
 ## Break-it tests
 
-To be added: the DefaultReader / ReadAll trap, a workspace role vs the role, RLS inside the OneLake role, and deleting the role.
+| # | Change | Result | Lesson |
+| --- | --- | --- | --- |
+| 1 | Gave the analyst **ReadAll** on LH_Sales | `hr_salaries` appeared in the explorer; it disappeared again after ReadAll was removed | ReadAll makes the user a virtual member of **DefaultReader** (Path `*`), and roles are grant only, so they see everything |
+| 2 | Added the analyst as workspace **Contributor** | Saw `hr_salaries` with data and could open **Files** | OneLake security roles don't restrict Admin, Member or Contributor |
+| 2b | Removed the Contributor role | `hr_salaries` still showed for a while, then was gone (orders only, Files ✕) after closing every tab and signing in again | Removed permissions can take **up to 2 hours** for a signed-in user; it wasn't a setup mistake |
+
+Not done: RLS inside the OneLake role, and deleting the role.
 
 ## Exam takeaways
 

@@ -2,14 +2,14 @@
 title: LH_Sales lakehouse and its OneLake security
 type: subsystem
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 sources:
   - code: scenario-labs/LH_Sales.Lakehouse/alm.settings.json
   - code: scenario-labs/LH_Sales.Lakehouse/data-access-roles.json
   - code: scenario-labs/LH_Sales.Lakehouse/lakehouse.metadata.json
   - code: scenario-labs/NB_Setup_Orders.Notebook/notebook-content.py
   - code: lab-notes/S3-onelake-security.md
-verified_at: 2daf53b
+verified_at: ee7a7e4
 ---
 
 # LH_Sales lakehouse and its OneLake security
@@ -56,6 +56,14 @@ Delta tables into it: `orders` (sales, with a `ModifiedDate` watermark column) a
 
 > ⚠️ OneLake security doesn't restrict workspace Admin, Member or Contributor, and only Admin or
 > Member can manage roles. Test with the analyst account in a private window.
+
+> ⚠️ Removing ReadAll or a workspace role can take **up to 2 hours** to reach a user who is
+> signed in: after the Contributor role was removed, `hr_salaries` still showed until the analyst
+> closed every tab and signed in again (`lab-notes/S3-onelake-security.md`, break 2b).
+
+> ⚠️ Running a notebook doesn't bypass these roles. `NB_Contractor_Report` reads this lakehouse
+> as the person running it, so the contractor got a 403 on `hr_salaries` (see
+> [[nb-contractor-report-sharing]]).
 
 ## Related
 
