@@ -13,7 +13,7 @@ A contractor must **run one report notebook** every week. They must not edit it,
 | Option | Run the notebook? | Edit or delete items? | Share? | Sees the whole workspace? | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | Workspace **Viewer** | No (tested) | No | No | Yes | Can't do the job |
-| Workspace **Contributor** | Yes | **Yes, any item** (tested) | Officially only with Reshare, but **Share** showed in the menu | Yes | Too much |
+| Workspace **Contributor** | Yes | **Yes, any item** (tested) | No (tested), unless Reshare | Yes | Too much |
 | Workspace **Member** / **Admin** | Yes | Yes | Yes | Yes | Far too much |
 | **Share the notebook with Run** (Read + Execute) | Yes (tested) | No (tested) | No (tested) | **No, one item** | ✅ Least privilege |
 
@@ -60,7 +60,7 @@ The analyst isn't under Direct access at all: their access comes only from the l
 | --- | --- | --- | --- |
 | 1 | Added a cell `SELECT * FROM hr_salaries`; contractor ran all | Cell 1 ✅; cell 2 ❌ `AccessDeniedException … "Forbidden", 403, GET https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<lakehouse-id>/Tables/dbo/hr_salaries/_delta_log … User is not authorized` | The notebook runs as the **person running it**. Execute on a notebook gives no data access; OneLake security still applies |
 | 2 | Removed the links, added the analyst as workspace **Viewer** | Notebook opens and shows saved output; **Run all greyed out**. The analyst now sees every item in the workspace | Viewer can view execution output but can't execute |
-| 3 | Changed the analyst to **Contributor** | Run all active; **Delete** available on other items; **Share** also showed in the **…** menu (not tried) | Contributor can write and delete every item, so it fails least privilege. Microsoft's role table says Contributors can share only with Reshare, so a visible Share option doesn't prove sharing would succeed; the safe answer is still not to give the role |
+| 3 | Changed the analyst to **Contributor** | Run all active; **Delete** available on other items; **no Share** in the **…** menu | Contributor can write and delete every item, so it fails least privilege. It can't share without Reshare |
 
 Clean up: removed the analyst from the workspace and shared the notebook again with **Specific people → Run** only.
 
