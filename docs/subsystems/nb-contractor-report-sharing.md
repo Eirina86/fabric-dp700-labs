@@ -6,7 +6,7 @@ updated: 2026-12-29
 sources:
   - code: scenario-labs/NB_Contractor_Report.Notebook/notebook-content.py
   - code: lab-notes/S4-least-privilege-notebook.md
-verified_at: 55b022a
+verified_at: b527e48
 ---
 
 # NB_Contractor_Report and least-privilege notebook sharing
