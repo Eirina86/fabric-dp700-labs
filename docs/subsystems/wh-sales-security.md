@@ -13,7 +13,7 @@ sources:
   - code: lab-notes/S1-row-level-security.md
   - code: scenario-labs/WH_Sales.Warehouse/Security/analyst@cazacuirinaymail.onmicrosoft.com.sql
   - code: lab-notes/S2-column-security-and-masking.md
-verified_at: ee7a7e4
+verified_at: 55b022a
 ---
 
 # WH_Sales warehouse security (RLS, CLS, masking)
